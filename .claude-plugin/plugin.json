@@ -1,0 +1,8 @@
+{
+  "name": "video-giao-viec",
+  "version": "0.1.0",
+  "description": "Mô tả ý tưởng là có video: Claude viết kịch bản, giao ChatGPT (Codex CLI) tạo hình, giao agent Muse trên muse.ai (muse-cli) dựng video, rồi tự kiểm tra kết quả.",
+  "author": { "name": "GiaiMaPhanMem" },
+  "license": "MIT",
+  "keywords": ["video", "ai-video", "codex", "chatgpt", "muse", "kich-ban", "9:16"]
+}

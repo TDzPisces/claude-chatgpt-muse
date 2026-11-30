@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "video-giao-viec",
+  "description": "Quy trình video AI: Claude viết kịch bản, ChatGPT tạo hình, Muse dựng video.",
+  "owner": { "name": "GiaiMaPhanMem" },
+  "plugins": [
+    {
+      "name": "video-giao-viec",
+      "version": "0.1.0",
+      "source": "./",
+      "description": "Claude viết kịch bản, giao ChatGPT (Codex CLI) tạo hình, giao Muse (muse.ai) dựng video.",
+      "license": "MIT",
+      "keywords": ["video", "codex", "muse"]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+---
+name: tao-video-ai
+description: Làm video AI ngắn từ một mô tả. Claude viết kịch bản, giao ChatGPT (Codex CLI) tạo ảnh nhân vật / khung hình, giao agent Muse trên muse.ai (muse-cli) dựng video, rồi tải về và kiểm tra. Dùng khi người dùng nói "làm video ...", "tạo video ...", "video 10 giây về ...", hoặc mô tả một cảnh muốn thành video.
+---
+
+# Tạo video AI: Claude → ChatGPT → Muse
+
+Scripts nằm ở `${CLAUDE_PLUGIN_ROOT}/scripts`. Mẫu kịch bản: `references/mau-kich-ban.md`.
+
+## 0. Chuẩn bị
+- Chạy `powershell -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/kiem-tra.ps1"`. Nếu có mục THIẾU, chuyển sang skill `thiet-lap-video` trước.
+- Mặc định: **9:16, 10 giây, màu tự nhiên, chân thực**. Chỉ hỏi lại người dùng khi mô tả thiếu điều quan trọng, ví dụ không rõ nhân vật chính là ai. Những chi tiết khác thì tự chọn rồi nói ra các lựa chọn đó.
+- Tạo thư mục dự án `video-ai/<ten-ngan-khong-dau>/` trong thư mục làm việc hiện tại.
+
+## 1. Viết kịch bản
+Viết `kich-ban.md` theo mẫu trong `references/mau-kich-ban.md`: bảng phân cảnh theo giây (hình ảnh + âm thanh), nhân vật và chi tiết nhận diện (đồ vật đi theo nhân vật xuyên suốt). Kịch bản 10 giây thường có 2–3 nhịp.
+
+Viết thêm các file prompt **bằng tiếng Anh** (AI tạo hình hiểu chính xác hơn), mã hóa UTF-8:
+- `prompt-anh-A.txt`: khung đầu. Mô tả đầy đủ nhân vật (tuổi, dân tộc, tóc, trang phục, đồ vật), bối cảnh, ánh sáng.
+- `prompt-anh-B.txt` (và C... nếu cần): các khung sau. Bắt đầu bằng "Use the same man/woman from the reference image (same face, same hairstyle)".
+- `prompt-video.txt`: prompt cho Muse. Gồm:
+  1. Dòng đầu: `Please generate ONE video file (mp4): <N> seconds, VERTICAL 9:16, photorealistic, natural true-to-life colors. If you cannot generate video, reply exactly KHONG TAO DUOC VIDEO and explain why.`
+  2. Đoạn **Character** chép lại y nguyên mô tả nhân vật trong prompt-anh-A, vì Muse không nhận được ảnh (xem phần Giới hạn).
+  3. Từng mốc thời gian (0-3s, 3-5s...), kèm chuyển động máy quay.
+  4. Audio, rồi `No subtitles, no text, no logos, no watermark.`
+
+Quy tắc viết prompt:
+- Màu sắc: nêu rõ nguồn sáng và tông màu thật (ví dụ đèn vàng ấm 3200K, da tự nhiên). Hiệu ứng ma thuật chỉ là điểm nhấn: "NOT an all-blue image".
+- Bối cảnh Việt Nam: ghi cụ thể (ví dụ "Vietnamese Nguyen-dynasty, Thai Hoa palace style"), thêm "not Chinese style" để tránh ra kiểu Trung Quốc.
+- Không đưa tên thương hiệu hay người thật vào prompt. Thêm "no brand logos".
+
+Cho người dùng xem kịch bản tóm tắt (bảng phân cảnh) rồi làm tiếp luôn. Chỉ dừng lại chờ nếu người dùng đã dặn muốn duyệt kịch bản trước.
+
+## 2. Giao ChatGPT tạo hình
+```powershell
+powershell -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/tao-anh.ps1" -Dir "<thu muc du an>" -Ratio 9:16
+```
+- Chạy ở chế độ nền (run_in_background). Mỗi ảnh mất khoảng 1–3 phút.
+- Script giao cho Codex đọc từng `prompt-anh-*.txt` rồi lưu thành `anh-*.png`. Ảnh A được dùng làm ảnh tham chiếu để giữ khuôn mặt ở các ảnh sau.
+- Xong thì **mở từng ảnh ra xem** (Read), gửi cho người dùng (SendUserFile) và nhận xét: có đúng kịch bản không, khuôn mặt có giữ nguyên không, màu sắc thế nào, có chữ hay logo lạ không.
+- Nếu ảnh chưa đạt: sửa đúng file prompt của ảnh đó, đổi tên ảnh cũ thành `*-cu.png`, rồi chạy lại.
+- Nếu Codex báo không có công cụ tạo ảnh: tài khoản ChatGPT chưa phải gói trả phí, xem `thiet-lap-video`. Nếu báo model không được hỗ trợ: chạy lại với `-Model <tên model>` lấy từ danh sách model của Codex.
+
+## 3. Giao Muse dựng video
+```powershell
+python "${CLAUDE_PLUGIN_ROOT}/scripts/gui_muse.py" "<thu muc du an>" --wait 900
+```
+- Chạy ở chế độ nền. Lệnh chờ tối đa 15 phút và tải file về `<du an>/video/<ten-du-an>.mp4`.
+- Nếu Muse trả lời `KHONG TAO DUOC VIDEO` hoặc không có file: báo người dùng kèm câu trả lời của Muse, không tự thử cách khác.
+- Nếu gặp lỗi auth hoặc cookie: phiên muse.ai đã hết hạn. Hướng dẫn người dùng chạy lại `dang-nhap-muse.ps1` (xem `thiet-lap-video`, Bước 3).
+
+## 4. Kiểm tra và bàn giao
+```powershell
+python "${CLAUDE_PLUGIN_ROOT}/scripts/kiem_tra_video.py" "<file.mp4>"
+```
+- Đối chiếu thời lượng, tỉ lệ khung và có âm thanh hay không với yêu cầu.
+- Mở `khung-hinh.jpg` (4 khung hình) để so với kịch bản.
+- Gửi video cho người dùng (SendUserFile, display render). Báo rõ: thông số, nội dung từng nhịp, những điểm lệch so với kịch bản (logo thương hiệu, sai bối cảnh, nhân vật khác ảnh A/B), và những gì **chưa kiểm tra được** (ví dụ: không nghe được âm thanh).
+
+## Giới hạn cần nói rõ với người dùng
+- `muse-cli send` chỉ gửi được chữ, **không gửi kèm ảnh**. Vì vậy nhân vật trong video do Muse dựng từ mô tả, có thể không giống hệt ảnh ChatGPT tạo. Ảnh A/B vẫn dùng được làm thumbnail, ảnh bìa, hoặc để người dùng tự đưa vào công cụ video khác.
+- muse-cli là client không chính thức, có thể hỏng khi muse.ai cập nhật.
+- Codex cần tài khoản ChatGPT trả phí. Muse cần tài khoản muse.ai mà agent có khả năng tạo video.
+
+## Không được làm
+- Không dùng `--dangerously-bypass-approvals-and-sandbox` hay tự sửa `approval_mode` của Codex.
+- Không đọc hoặc in nội dung cookie, không yêu cầu người dùng dán cookie hay key vào chat.
+- Không tạo video giả mạo người thật hay thương hiệu thật.
