@@ -27,8 +27,12 @@ def upload_images(proj):
     """Ghi anh-*.png vao workspace cua agent. Tra ve danh sach duong dan workspace/..."""
     from muse_cli import cli as mc  # dung chung cookie / token voi muse-cli
 
+    # anh-goc.* (anh that cua nguoi dung) dung lam chuan khuon mat, dua len dau tien
+    goc = [p for p in glob.glob(os.path.join(proj, "anh-goc.*"))
+           if re.search(r"\.(jpe?g|png|webp)$", p, re.I)][:1]
     imgs = sorted(glob.glob(os.path.join(proj, "anh-*.png")))
-    imgs = [p for p in imgs if not re.search(r"-cu\.png$", p)]  # bo anh cu da thay the
+    imgs = [p for p in imgs if not re.search(r"-cu\d*\.png$", p) and not os.path.basename(p).startswith("anh-goc.")]
+    imgs = goc + imgs
     if not imgs:
         return []
     slug = re.sub(r"[^a-z0-9-]+", "-", os.path.basename(proj.rstrip("\\/")).lower()).strip("-") or "du-an"
@@ -70,18 +74,31 @@ def upload_images(proj):
 
 
 def image_instructions(paths):
-    first, rest = paths[0], paths[1:]
-    lines = [
-        "",
-        "REFERENCE IMAGES (already in your workspace, created by ChatGPT):",
-        f"- {first}: the main character and the FIRST frame. Use it as the image reference "
-        "(image-to-video / start frame) so the character's face, hair and clothes match it exactly.",
-    ]
-    for p in rest:
-        lines.append(f"- {p}: a later key frame (use as the end frame or a reference for that scene); "
-                     "same person as the first image.")
+    goc = [p for p in paths if os.path.basename(p).startswith("anh-goc.")]
+    frames = [p for p in paths if p not in goc]
+    lines = ["", "REFERENCE IMAGES (already in your workspace):"]
+    if goc:
+        lines.append(f"- {goc[0]}: a REAL PHOTO of the main character (the user himself, who consents). "
+                     "This is the IDENTITY reference: the face in every frame of the video must be this exact "
+                     "person (face shape, eyes, nose, mouth, glasses, hairline, age). Do not beautify, "
+                     "slim, age or change him.")
+    for i, p in enumerate(frames):
+        role = "the FIRST shot / start frame" if i == 0 else f"shot {i + 1} / its start frame"
+        lines.append(f"- {p}: key frame for {role} (created from the real photo, same person).")
+    if len(frames) >= 2:
+        lines += [
+            "",
+            "HOW TO BUILD IT (identity lock):",
+            "- Generate EACH shot as its own image-to-video clip that starts from its key frame above, "
+            "then join the clips with the white flash / transition described in the script.",
+            "- Do NOT morph or interpolate the face between shots; the transition is a flash cut, "
+            "not a face morph.",
+            "- Keep the face clearly visible and consistent; avoid extreme close-ups or big face distortions "
+            "while he talks or screams.",
+        ]
     lines.append("You MUST use these image files as visual references, not just the text description. "
-                 "If your video tool cannot take an image reference, say so clearly in your reply.")
+                 "In your reply, say which image you used for which shot. If your video tool cannot take an "
+                 "image reference, say so clearly.")
     return "\n".join(lines)
 
 
@@ -149,8 +166,12 @@ def main() -> int:
         if files:
             name = os.path.basename(proj.rstrip("\\/")) + ".mp4"
             dst = os.path.join(out, name)
-            if not os.path.exists(dst):
-                os.replace(files[0], dst)
+            if os.path.exists(dst):  # giu ban cu: <ten>-cu1.mp4, -cu2.mp4 ...
+                n = 1
+                while os.path.exists(os.path.join(out, f"{name[:-4]}-cu{n}.mp4")):
+                    n += 1
+                os.replace(dst, os.path.join(out, f"{name[:-4]}-cu{n}.mp4"))
+            os.replace(files[0], dst)
             print(f"\nVIDEO: {dst}")
         else:
             print("\nKHONG CO FILE VIDEO NAO DUOC TRA VE - doc phan 'reply' o tren.")

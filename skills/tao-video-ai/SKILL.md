@@ -40,7 +40,8 @@ powershell -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/tao-anh.
 - Chạy ở chế độ nền (run_in_background). Mỗi ảnh mất khoảng 1–3 phút.
 - Script giao cho Codex đọc từng `prompt-anh-*.txt` rồi lưu thành `anh-*.png`. Ảnh A được dùng làm ảnh tham chiếu để giữ khuôn mặt ở các ảnh sau.
 - Xong thì **mở từng ảnh ra xem** (Read), gửi cho người dùng (SendUserFile) và nhận xét: có đúng kịch bản không, khuôn mặt có giữ nguyên không, màu sắc thế nào, có chữ hay logo lạ không.
-- Nếu ảnh chưa đạt: sửa đúng file prompt của ảnh đó, đổi tên ảnh cũ thành `*-cu.png`, rồi chạy lại.
+- Nếu ảnh chưa đạt: sửa đúng file prompt của ảnh đó rồi chạy lại riêng ảnh đó bằng `-Only B` (hoặc `-Only B,C`). Script tự đổi tên ảnh cũ thành `anh-B-cu1.png` và giữ nguyên các ảnh còn lại.
+- **Giữ khuôn mặt trong video:** ảnh khởi đầu của mỗi cảnh nên là ảnh **cận ngang ngực**, mặt to và rõ. Nếu mặt nhỏ trong khung rồi máy quay tiến lại gần, Muse sẽ phải tự vẽ khuôn mặt và bị trôi. Trong prompt video, bảo Muse giữ khung hình như ảnh, máy quay gần như đứng yên.
 - Nếu Codex báo không có công cụ tạo ảnh: tài khoản ChatGPT chưa phải gói trả phí, xem `thiet-lap-video`. Nếu báo model không được hỗ trợ: chạy lại với `-Model <tên model>` lấy từ danh sách model của Codex.
 
 ## 3. Giao Muse dựng video

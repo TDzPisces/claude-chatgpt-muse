@@ -4,7 +4,9 @@
 param(
     [Parameter(Mandatory = $true)][string]$Dir,
     [string]$Ratio = '9:16',
-    [string]$Model = ''
+    [string]$Model = '',
+    # Chi tao lai mot so anh, vd: -Only B  hoac  -Only B,C  (anh khac giu nguyen, dung lam tham chieu)
+    [string[]]$Only = @()
 )
 $ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot 'common.ps1')
@@ -25,6 +27,16 @@ foreach ($p in $prompts) {
     $key = $p.BaseName -replace '^prompt-anh-', ''
     if ($key -eq 'goc') { continue }
     $out = "anh-$key.png"
+    if ($Only.Count -gt 0 -and ($Only -notcontains $key)) {
+        # Khong tao lai anh nay; neu da co thi van dung lam anh tham chieu cho cac anh sau
+        if (-not $first -and (Test-Path (Join-Path $Dir $out))) { $first = $out }
+        continue
+    }
+    $old = Join-Path $Dir $out
+    if (Test-Path $old) {
+        $n = 1; while (Test-Path (Join-Path $Dir "anh-$key-cu$n.png")) { $n++ }
+        Rename-Item $old "anh-$key-cu$n.png"
+    }
     if (-not $first) {
         $steps += "- Read $($p.Name) and generate an image from it. Save it in this folder as $out."
         $first = $out
