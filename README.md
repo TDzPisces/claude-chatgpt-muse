@@ -18,15 +18,15 @@ Mô tả ý tưởng là có video. Quy trình:
 
 ## Cài đặt
 
-**Cách 1: từ thư mục hoặc file zip** (copy thư mục `video-giao-viec` sang máy kia). Trong Claude Code, gõ:
+**Cách 1: từ GitHub (khuyên dùng).** Trong Claude Code, gõ:
 ```
-/plugin marketplace add D:\duong\dan\toi\video-giao-viec
+/plugin marketplace add nguyenvansuai/claude-chatgpt-muse
 /plugin install video-giao-viec@video-giao-viec
 ```
 
-**Cách 2: từ GitHub** (nếu bạn đẩy thư mục này lên một repo):
+**Cách 2: từ thư mục đã tải về** (`git clone https://github.com/nguyenvansuai/claude-chatgpt-muse` hoặc tải ZIP từ GitHub rồi giải nén):
 ```
-/plugin marketplace add <ten-github>/<ten-repo>
+/plugin marketplace add D:\duong\dan\toi\claude-chatgpt-muse
 /plugin install video-giao-viec@video-giao-viec
 ```
 
