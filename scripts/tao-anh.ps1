@@ -15,11 +15,15 @@ $Dir = (Resolve-Path $Dir).Path
 $prompts = Get-ChildItem $Dir -Filter 'prompt-anh-*.txt' | Sort-Object Name
 if (-not $prompts) { Write-Output "LOI: khong co file prompt-anh-*.txt trong $Dir"; exit 1 }
 
+# Anh that cua nguoi dung (neu co): anh-goc.jpg/.jpeg/.png/.webp -> dinh kem cho Codex de giu dung khuon mat
+$goc = Get-ChildItem $Dir -File | Where-Object { $_.Name -match '^anh-goc\.(jpe?g|png|webp)$' } | Select-Object -First 1
+
 $orient = if ($Ratio -eq '9:16') { 'VERTICAL 9:16 portrait' } elseif ($Ratio -eq '16:9') { 'LANDSCAPE 16:9' } else { "aspect ratio $Ratio" }
 $steps = @()
 $first = $null
 foreach ($p in $prompts) {
     $key = $p.BaseName -replace '^prompt-anh-', ''
+    if ($key -eq 'goc') { continue }
     $out = "anh-$key.png"
     if (-not $first) {
         $steps += "- Read $($p.Name) and generate an image from it. Save it in this folder as $out."
@@ -35,6 +39,7 @@ $instr = @"
 Create images with your NATIVE built-in image generation tool. Do NOT use Canva or any other app connector, and do NOT use an API-key script.
 Every image must be $orient, photorealistic, with natural true-to-life colors.
 If the tool saves files elsewhere (for example under ~/.codex/generated_images), copy them into this folder.
+$(if ($goc) { "The attached photo ($($goc.Name)) is the real person (the user himself, who consents). In EVERY image keep his face, glasses, hairstyle and build exactly like that photo; pass it to the image tool as the identity reference. Never overwrite $($goc.Name)." })
 Steps, in order:
 $($steps -join "`n")
 Only work inside this folder and do not modify any other file. When done, print the full path of every image.
@@ -42,6 +47,7 @@ Only work inside this folder and do not modify any other file. When done, print 
 
 $cargs = @('exec', '--skip-git-repo-check', '--sandbox', 'workspace-write', '-C', $Dir)
 if ($Model) { $cargs += @('-m', $Model) }
+if ($goc) { $cargs += "--image=$($goc.FullName)" }
 $cargs += '-'
 $instr | & $codex @cargs 2>&1 | Select-Object -Last 15
 

@@ -11,6 +11,7 @@ Scripts nằm ở `${CLAUDE_PLUGIN_ROOT}/scripts`. Mẫu kịch bản: `referenc
 - Chạy `powershell -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/kiem-tra.ps1"`. Nếu có mục THIẾU, chuyển sang skill `thiet-lap-video` trước.
 - Mặc định: **9:16, 10 giây, màu tự nhiên, chân thực**. Chỉ hỏi lại người dùng khi mô tả thiếu điều quan trọng, ví dụ không rõ nhân vật chính là ai. Những chi tiết khác thì tự chọn rồi nói ra các lựa chọn đó.
 - Tạo thư mục dự án `video-ai/<ten-ngan-khong-dau>/` trong thư mục làm việc hiện tại.
+- Nếu người dùng gửi **ảnh của chính họ** và muốn làm video về mình, copy ảnh đó vào thư mục dự án thành `anh-goc.jpg` (hoặc .png). `tao-anh.ps1` sẽ tự đính kèm ảnh cho Codex để giữ đúng khuôn mặt. Trong prompt ảnh, mô tả đúng trang phục và đồ vật có trong ảnh gốc (kính, micro...) và chọn một hai món làm chi tiết nhận diện đi theo nhân vật. Chỉ làm khi đó là ảnh của chính người dùng hoặc của người đã đồng ý.
 
 ## 1. Viết kịch bản
 Viết `kich-ban.md` theo mẫu trong `references/mau-kich-ban.md`: bảng phân cảnh theo giây (hình ảnh + âm thanh), nhân vật và chi tiết nhận diện (đồ vật đi theo nhân vật xuyên suốt). Kịch bản 10 giây thường có 2–3 nhịp.
