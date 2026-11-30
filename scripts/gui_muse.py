@@ -1,7 +1,8 @@
 """Giao viec dung video cho agent Muse tren muse.ai qua muse-cli.
 
-Buoc 1: tai cac anh anh-*.png (ChatGPT tao) len workspace cua agent
-        (workspace/claude-inputs/<du-an>/) qua phuong thuc fs.write.
+Buoc 1 (tuy chon): neu thu muc du an co anh do nguoi dung tu cung cap
+        (anh-goc.jpg/.png, anh-A.png, anh-B.png...) thi tai len workspace cua agent
+        (workspace/claude-inputs/<du-an>/) qua phuong thuc fs.write. Khong co anh thi chi gui chu.
 Buoc 2: doc prompt-video.txt (UTF-8), them chi dan dung anh lam khung dau /
         nhan vat tham chieu, gui cho agent, cho ket qua roi tai video ve
         <thu muc>/video.
@@ -78,13 +79,13 @@ def image_instructions(paths):
     frames = [p for p in paths if p not in goc]
     lines = ["", "REFERENCE IMAGES (already in your workspace):"]
     if goc:
-        lines.append(f"- {goc[0]}: a REAL PHOTO of the main character (the user himself, who consents). "
+        lines.append(f"- {goc[0]}: a REAL PHOTO of the main character (the user, who consents). "
                      "This is the IDENTITY reference: the face in every frame of the video must be this exact "
                      "person (face shape, eyes, nose, mouth, glasses, hairline, age). Do not beautify, "
-                     "slim, age or change him.")
+                     "slim, age or change them.")
     for i, p in enumerate(frames):
         role = "the FIRST shot / start frame" if i == 0 else f"shot {i + 1} / its start frame"
-        lines.append(f"- {p}: key frame for {role} (created from the real photo, same person).")
+        lines.append(f"- {p}: key frame for {role} (provided by the user).")
     if len(frames) >= 2:
         lines += [
             "",
@@ -94,7 +95,7 @@ def image_instructions(paths):
             "- Do NOT morph or interpolate the face between shots; the transition is a flash cut, "
             "not a face morph.",
             "- Keep the face clearly visible and consistent; avoid extreme close-ups or big face distortions "
-            "while he talks or screams.",
+            "while the character talks or moves.",
         ]
     lines.append("You MUST use these image files as visual references, not just the text description. "
                  "In your reply, say which image you used for which shot. If your video tool cannot take an "

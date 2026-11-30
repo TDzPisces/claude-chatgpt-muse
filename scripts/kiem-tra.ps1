@@ -7,22 +7,12 @@ function Show($name, $ok, $note) {
     Write-Output ("[{0}] {1} - {2}" -f $s, $name, $note)
 }
 
-# Codex CLI (ChatGPT)
-$codex = Find-Codex
-if ($codex) {
-    Show 'Codex CLI' $true $codex
-    $login = ((& $codex login status 2>&1 | ForEach-Object { $_.ToString() }) -join ' ').Trim()
-    Show 'Codex dang nhap' ($login -match 'Logged in') $login
-} else {
-    Show 'Codex CLI' $false 'Cai app Codex (Microsoft Store) hoac: npm i -g @openai/codex'
-}
-
 # Python + muse-cli
 $py = Find-Python
 if ($py) {
     Show 'Python' $true $py
     $v = (& $py -c "import importlib.metadata as m; print(m.version('muse-cli'))" 2>$null | Out-String).Trim()
-    Show 'muse-cli' ([bool]$v) ($(if ($v) { "phien ban $v" } else { 'chua cai: python -m pip install --user muse-cli' }))
+    Show 'muse-cli' ([bool]$v) ($(if ($v) { "phien ban $v" } else { 'chua cai: python -m pip install --user muse-cli==0.3.16' }))
 } else {
     Show 'Python' $false 'Cai Python 3.10+ tu python.org (tick Add to PATH)'
 }
