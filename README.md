@@ -1,4 +1,4 @@
-# video-giao-viec: plugin Claude Code
+# Claude giao việc cho chatgpt và muse: plugin Claude Code
 
 Mô tả ý tưởng là có video. Quy trình:
 
