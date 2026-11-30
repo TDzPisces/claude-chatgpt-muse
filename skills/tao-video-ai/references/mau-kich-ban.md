@@ -26,9 +26,9 @@ Please generate ONE video file (mp4): 10 seconds, VERTICAL 9:16, photorealistic,
 
 Character (same face in every shot): 25-year-old Vietnamese man, short slightly messy black hair, natural warm skin; black over-ear headphones around his neck; holds a white paper coffee cup.
 
-0-3s: Modern office at night, warm tungsten desk lamp, wooden desk, green plants. He wears a heather-grey hoodie and dozes off at his laptop (no brand logo). The screen erupts in a swirling cyan-violet light vortex that wraps around him. Slow push-in.
+0-3s: Start exactly on the first reference image: modern office at night, warm tungsten desk lamp, wooden desk, green plants. He wears a heather-grey hoodie and dozes off at his laptop (no brand logo). The screen erupts in a swirling cyan-violet light vortex that wraps around him. Slow push-in.
 3-5s: Bright white flash; the light dissolves into floating golden dust.
-5-10s: The same man sits on a golden dragon throne in a Vietnamese Nguyen-dynasty imperial hall (Thai Hoa palace style, not Chinese style), yellow dragon robe and royal hat, headphones and coffee cup still with him. Mandarins kneel and bow. He looks around shocked, looks at his cup, smiles smugly and takes a sip. Slow pull-back.
+5-10s: Reveal the second reference image: the same man sits on a golden dragon throne in a Vietnamese Nguyen-dynasty imperial hall (Thai Hoa palace style, not Chinese style), yellow dragon robe and royal hat, headphones and coffee cup still with him. Mandarins kneel and bow. He looks around shocked, looks at his cup, smiles smugly and takes a sip. Slow pull-back.
 Audio: keyboard typing, electric whoosh, bronze gong, mandarins shouting in Vietnamese: Hoang thuong van tue, ceremonial drums, a small coffee sip at the end.
 No subtitles, no text, no logos, no watermark.
 ```

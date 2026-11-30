@@ -20,7 +20,8 @@ Viết thêm các file prompt **bằng tiếng Anh** (AI tạo hình hiểu chí
 - `prompt-anh-B.txt` (và C... nếu cần): các khung sau. Bắt đầu bằng "Use the same man/woman from the reference image (same face, same hairstyle)".
 - `prompt-video.txt`: prompt cho Muse. Gồm:
   1. Dòng đầu: `Please generate ONE video file (mp4): <N> seconds, VERTICAL 9:16, photorealistic, natural true-to-life colors. If you cannot generate video, reply exactly KHONG TAO DUOC VIDEO and explain why.`
-  2. Đoạn **Character** chép lại y nguyên mô tả nhân vật trong prompt-anh-A, vì Muse không nhận được ảnh (xem phần Giới hạn).
+  2. Đoạn **Character** chép lại y nguyên mô tả nhân vật trong prompt-anh-A. Script tự gửi kèm ảnh, phần mô tả này để Muse đối chiếu thêm.
+  Ở mốc đầu ghi "Start exactly on the first reference image"; ở cảnh cuối ghi "reveal the second reference image".
   3. Từng mốc thời gian (0-3s, 3-5s...), kèm chuyển động máy quay.
   4. Audio, rồi `No subtitles, no text, no logos, no watermark.`
 
@@ -45,7 +46,9 @@ powershell -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/tao-anh.
 ```powershell
 python "${CLAUDE_PLUGIN_ROOT}/scripts/gui_muse.py" "<thu muc du an>" --wait 900
 ```
-- Chạy ở chế độ nền. Lệnh chờ tối đa 15 phút và tải file về `<du an>/video/<ten-du-an>.mp4`.
+- Chạy ở chế độ nền. Trước khi gửi, script **tải các `anh-*.png` lên workspace của agent** (`workspace/claude-inputs/<du-an>/`, qua `fs.write`, mỗi khúc 40 KB) và tự thêm vào tin nhắn chỉ dẫn: ảnh đầu là nhân vật và khung đầu, các ảnh sau là khung sau. Ảnh có tên `*-cu.png` bị bỏ qua. Sau đó lệnh chờ tối đa 15 phút và tải video về `<du an>/video/<ten-du-an>.mp4`.
+- Đọc câu trả lời của Muse: nó phải xác nhận đã dùng ảnh tham chiếu. Nếu nó nói công cụ không nhận ảnh, báo lại cho người dùng.
+- Muốn chỉ gửi chữ thì thêm `--no-images`.
 - Nếu Muse trả lời `KHONG TAO DUOC VIDEO` hoặc không có file: báo người dùng kèm câu trả lời của Muse, không tự thử cách khác.
 - Nếu gặp lỗi auth hoặc cookie: phiên muse.ai đã hết hạn. Hướng dẫn người dùng chạy lại `dang-nhap-muse.ps1` (xem `thiet-lap-video`, Bước 3).
 
@@ -58,7 +61,7 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/kiem_tra_video.py" "<file.mp4>"
 - Gửi video cho người dùng (SendUserFile, display render). Báo rõ: thông số, nội dung từng nhịp, những điểm lệch so với kịch bản (logo thương hiệu, sai bối cảnh, nhân vật khác ảnh A/B), và những gì **chưa kiểm tra được** (ví dụ: không nghe được âm thanh).
 
 ## Giới hạn cần nói rõ với người dùng
-- `muse-cli send` chỉ gửi được chữ, **không gửi kèm ảnh**. Vì vậy nhân vật trong video do Muse dựng từ mô tả, có thể không giống hệt ảnh ChatGPT tạo. Ảnh A/B vẫn dùng được làm thumbnail, ảnh bìa, hoặc để người dùng tự đưa vào công cụ video khác.
+- Ảnh được gửi bằng cách ghi file vào workspace của agent, không phải đính kèm trong chat. Muse dùng ảnh làm khung đầu và khung cuối nên khuôn mặt giống hơn nhiều, nhưng ở đoạn giữa (chuyển cảnh) trang phục và bối cảnh vẫn có thể lệch khỏi ảnh. Khi kiểm tra, so khung hình với ảnh A/B và nói rõ các điểm lệch.
 - muse-cli là client không chính thức, có thể hỏng khi muse.ai cập nhật.
 - Codex cần tài khoản ChatGPT trả phí. Muse cần tài khoản muse.ai mà agent có khả năng tạo video.
 

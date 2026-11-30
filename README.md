@@ -47,7 +47,7 @@ Claude sẽ viết kịch bản, giao ChatGPT tạo ảnh rồi gửi bạn xem,
    rồi dán cookie khi được hỏi. Cookie được lưu ở `%USERPROFILE%\.config\muse-cli\cookies.txt`, chỉ tài khoản Windows của bạn đọc được. Khi cookie hết hạn thì chạy lại lệnh này.
 
 ## Giới hạn
-- muse-cli chỉ gửi được chữ, không gửi kèm ảnh. Vì vậy nhân vật trong video do Muse dựng từ mô tả, có thể không giống hệt ảnh ChatGPT tạo.
+- Ảnh ChatGPT tạo được tải lên workspace của agent Muse (`workspace/claude-inputs/`) để Muse dùng làm khung đầu và khung cuối. Ở đoạn chuyển cảnh, trang phục và bối cảnh vẫn có thể lệch một chút so với ảnh.
 - muse-cli ([nikships/muse-cli](https://github.com/nikships/muse-cli)) là client **không chính thức**, có thể hỏng khi muse.ai cập nhật.
 - Mỗi lần tạo ảnh hoặc video đều tính vào hạn mức tài khoản ChatGPT và muse.ai của bạn.
 
@@ -59,7 +59,7 @@ skills/thiet-lap-video/           cài đặt + kiểm tra máy
 skills/tao-video-ai/              quy trình chính + mẫu kịch bản
 scripts/kiem-tra.ps1              kiểm tra Codex, Python, muse-cli, cookie, ffmpeg
 scripts/tao-anh.ps1               giao Codex tạo ảnh từ prompt-anh-*.txt
-scripts/gui_muse.py               giao Muse dựng video từ prompt-video.txt
+scripts/gui_muse.py               tải anh-*.png lên Muse + giao dựng video từ prompt-video.txt
 scripts/dang-nhap-muse.ps1        lưu cookie muse.ai (người dùng tự chạy)
 scripts/kiem_tra_video.py         thông số + 4 khung hình để kiểm tra
 ```
